@@ -1,6 +1,5 @@
 package com.randomgamer247.seeinthedark.client.particle;
 
-import com.randomgamer247.seeinthedark.SeeintheDark;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;

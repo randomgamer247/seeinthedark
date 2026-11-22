@@ -36,11 +36,6 @@ public class FluxBoltRenderer extends EntityRenderer<FluxBoltEntity> {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0f));
         poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
-        float f9 = (float)entity.shakeTime - partialTicks;
-        if (f9 > 0.0f) {
-            float f10 = -Mth.sin(f9 * 3.0f) * f9;
-            poseStack.mulPose(Axis.ZP.rotationDegrees(f10));
-        }
 
         poseStack.mulPose(Axis.XP.rotationDegrees(45.0f));
         poseStack.scale(0.05625f, 0.05625f, 0.05625f);
