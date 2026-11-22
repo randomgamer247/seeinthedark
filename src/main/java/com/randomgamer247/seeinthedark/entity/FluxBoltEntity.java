@@ -1,7 +1,7 @@
 package com.randomgamer247.seeinthedark.entity;
 
 import com.randomgamer247.seeinthedark.SeeintheDark;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,5 +29,22 @@ public class FluxBoltEntity extends AbstractArrow {
     @Override
     public void playerTouch(@NotNull Player entity) {
         // Do nothing
+    }
+
+    @Override
+    public void remove(@NotNull RemovalReason reason)
+    {
+        ((ServerLevel)(this.level())).sendParticles(
+                SeeintheDark.FLUX_BOLT_DISSIPATE_PARTICLE.get(),
+                this.getX(),
+                this.getY(),
+                this.getZ(),
+                1,
+                0.0f,
+                0.0f,
+                0.0f,
+                0.0f
+        );
+        super.remove(reason);
     }
 }

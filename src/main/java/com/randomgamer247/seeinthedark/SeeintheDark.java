@@ -2,7 +2,7 @@ package com.randomgamer247.seeinthedark;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.Codec;
-import com.randomgamer247.seeinthedark.client.FluxBoltRenderer;
+import com.randomgamer247.seeinthedark.client.renderer.FluxBoltRenderer;
 import com.randomgamer247.seeinthedark.compat.curios.client.CuriosRendererRegistration;
 import com.randomgamer247.seeinthedark.entity.FluxBoltEntity;
 import com.randomgamer247.seeinthedark.item.FluxBoltItem;
@@ -12,9 +12,10 @@ import com.randomgamer247.seeinthedark.network.NightVisionToggleData;
 import com.randomgamer247.seeinthedark.util.GogglesKeyConflictContext;
 import com.randomgamer247.seeinthedark.util.ItemEnergyStorage;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.renderer.entity.TippableArrowRenderer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
@@ -100,8 +101,10 @@ public class SeeintheDark {
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(BuiltInRegistries.ATTRIBUTE, MODID);
     // Create a Deferred Register for sound events
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, MODID);
-    // Create a Deferred Register entity types
+    // Create a Deferred Register for entity types
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, MODID);
+    // Create a Deferred Register for particle types
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, MODID);
 
 
     // Create items:
@@ -159,6 +162,13 @@ public class SeeintheDark {
             )
     );
 
+
+    public static final Supplier<SimpleParticleType> FLUX_BOLT_DISSIPATE_PARTICLE = PARTICLE_TYPES.register(
+            "flux_bolt_dissipate",
+            () -> new SimpleParticleType(true)
+    );
+
+
             // Creates a creative tab with the id "seeinthedark:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SITD_TAB = CREATIVE_MODE_TABS.register("sitd_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.seeinthedark")) //The language key for the title of your CreativeModeTab
@@ -190,6 +200,8 @@ public class SeeintheDark {
         SOUND_EVENTS.register(modEventBus);
 
         ENTITY_TYPES.register(modEventBus);
+
+        PARTICLE_TYPES.register(modEventBus);
 
         // Optionally register curios capabilities
         if (ModList.get().isLoaded("curios")){
@@ -248,24 +260,6 @@ public class SeeintheDark {
         @SubscribeEvent
         public static void modifyDefaultAttributes(EntityAttributeModificationEvent event) {
             event.add(EntityType.PLAYER, NIGHT_VISION_SCALE_ATTRIBUTE);
-        }
-    }
-
-    /**
-     * A class containing events which only need to be handled on the client side
-     */
-    @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
-    public static class ClientModEvents {
-        // Register the night vision goggles toggle key binding
-        @SubscribeEvent
-        public static void registerBindings(RegisterKeyMappingsEvent event) {
-            event.register(TOGGLE_KEY.get());
-        }
-
-        // Register entity renderers
-        @SubscribeEvent
-        public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerEntityRenderer(FLUX_BOLT_ENTITY_TYPE.get(), FluxBoltRenderer::new);
         }
     }
 }

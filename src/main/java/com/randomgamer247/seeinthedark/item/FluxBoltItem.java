@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -96,7 +95,7 @@ public class FluxBoltItem extends ArrowItem {
             ItemStack projectile = event.getProjectileItemStack();
             if (projectile.getItem().equals(SeeintheDark.FLUX_BOLT_ITEM.get())) {
                 int remainingEnergy = projectile.getOrDefault(SeeintheDark.ITEM_ENERGY_COMPONENT, 0) - Config.FLUX_BOLT_ENERGY_USAGE.get();
-                if (remainingEnergy <= 0) event.setProjectileItemStack(ItemStack.EMPTY);
+                if (remainingEnergy < 0) event.setProjectileItemStack(ItemStack.EMPTY);
             }
         }
     }
