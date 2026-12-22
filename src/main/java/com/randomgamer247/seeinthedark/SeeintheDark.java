@@ -3,6 +3,8 @@ package com.randomgamer247.seeinthedark;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.Codec;
 import com.randomgamer247.seeinthedark.compat.curios.client.CuriosRendererRegistration;
+import com.randomgamer247.seeinthedark.entity.FluxBoltEntity;
+import com.randomgamer247.seeinthedark.item.FluxBoltItem;
 import com.randomgamer247.seeinthedark.compat.curios.item.NightVisionGogglesCurioItem;
 import com.randomgamer247.seeinthedark.item.NightVisionGogglesItem;
 import com.randomgamer247.seeinthedark.network.NightVisionToggleData;
@@ -11,19 +13,20 @@ import com.randomgamer247.seeinthedark.util.ItemEnergyStorage;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
@@ -48,8 +51,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import static com.randomgamer247.seeinthedark.Config.NIGHT_VISION_GOGGLES_ENERGY_RECEIVE;
-import static com.randomgamer247.seeinthedark.Config.NIGHT_VISION_GOGGLES_MAX_ENERGY;
+import java.util.function.Supplier;
+
+import static com.randomgamer247.seeinthedark.Config.*;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(SeeintheDark.MODID)
@@ -93,12 +97,20 @@ public class SeeintheDark {
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(BuiltInRegistries.ATTRIBUTE, MODID);
     // Create a Deferred Register for sound events
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, MODID);
+    // Create a Deferred Register for entity types
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, MODID);
+    // Create a Deferred Register for particle types
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, MODID);
+
 
     // Create items:
     public static final DeferredItem<Item> NIGHT_VISION_GOGGLES_ITEM = ITEMS.registerItem("night_vision_goggles",
             props -> CURIOS_LOADED ?
                 GuardedCuriosCompatAccess.makeNightVisionGogglesCurioItem(props) :
                 new NightVisionGogglesItem(props),
+            new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FLUX_BOLT_ITEM = ITEMS.registerItem("flux_bolt",
+            FluxBoltItem::new,
             new Item.Properties().stacksTo(1));
 
 
@@ -133,6 +145,28 @@ public class SeeintheDark {
             "night_vision_goggles_disable",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "night_vision_goggles_disable"))
     );
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLUX_BOLT_DISSIPATE_SOUND = SOUND_EVENTS.register(
+            "flux_bolt_zap",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "flux_bolt_zap"))
+    );
+
+
+    // Create entity types:
+    public static final Supplier<EntityType<FluxBoltEntity>> FLUX_BOLT_ENTITY_TYPE = ENTITY_TYPES.register(
+            "flux_bolt_entity",
+            () -> EntityType.Builder.<FluxBoltEntity>of(
+                    FluxBoltEntity::new,
+                    MobCategory.MISC
+            ).sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20).build(
+                    "flux_bolt_entity"
+            )
+    );
+
+
+    public static final Supplier<SimpleParticleType> FLUX_BOLT_DISSIPATE_PARTICLE = PARTICLE_TYPES.register(
+            "flux_bolt_dissipate",
+            () -> new SimpleParticleType(true)
+    );
 
 
             // Creates a creative tab with the id "seeinthedark:example_tab" for the example item, that is placed after the combat tab
@@ -142,6 +176,7 @@ public class SeeintheDark {
             .icon(() -> NIGHT_VISION_GOGGLES_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(NIGHT_VISION_GOGGLES_ITEM.get());
+                output.accept(FLUX_BOLT_ITEM.get());
             }).build());
 
 
@@ -163,6 +198,10 @@ public class SeeintheDark {
         ATTRIBUTES.register(modEventBus);
 
         SOUND_EVENTS.register(modEventBus);
+
+        ENTITY_TYPES.register(modEventBus);
+
+        PARTICLE_TYPES.register(modEventBus);
 
         // Optionally register curios capabilities
         if (ModList.get().isLoaded("curios")){
@@ -193,12 +232,17 @@ public class SeeintheDark {
             event.modify(NIGHT_VISION_GOGGLES_ITEM.get(), builder ->
                     builder.set(ITEM_ENABLED_COMPONENT.get(), false)
             );
+
+            event.modify(FLUX_BOLT_ITEM.get(), builder ->
+                    builder.set(ITEM_ENERGY_COMPONENT.get(), 0)
+            );
         }
 
         // Register night vision goggles to use the ItemEnergyStorage energy storage capability implementation
         @SubscribeEvent
         public static void registerCapabilities(RegisterCapabilitiesEvent event) {
             event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> new ItemEnergyStorage(stack, NIGHT_VISION_GOGGLES_MAX_ENERGY, NIGHT_VISION_GOGGLES_ENERGY_RECEIVE), NIGHT_VISION_GOGGLES_ITEM.get());
+            event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> new ItemEnergyStorage(stack, FLUX_BOLT_MAX_ENERGY, FLUX_BOLT_ENERGY_RECEIVE), FLUX_BOLT_ITEM.get());
         }
 
         // Register a payload handler to transmit night vision goggles toggle key presses to the server
@@ -216,18 +260,6 @@ public class SeeintheDark {
         @SubscribeEvent
         public static void modifyDefaultAttributes(EntityAttributeModificationEvent event) {
             event.add(EntityType.PLAYER, NIGHT_VISION_SCALE_ATTRIBUTE);
-        }
-    }
-
-    /**
-     * A class containing events which only need to be handled on the client side
-     */
-    @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
-    public static class ClientModEvents {
-        // Register the night vision goggles toggle key binding
-        @SubscribeEvent
-        public static void registerBindings(RegisterKeyMappingsEvent event) {
-            event.register(TOGGLE_KEY.get());
         }
     }
 }

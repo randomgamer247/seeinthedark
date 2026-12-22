@@ -10,5 +10,50 @@
     "sounds": [
       "seeinthedark:night_vision_goggles_disable"
     ]
+  },
+  "flux_bolt_zap": {
+    "subtitle": "subtitles.seeinthedark.flux_bolt_zap",
+    "sounds": [
+      {
+        "name": "seeinthedark:flux_bolt_zap",
+        "attenuation_distance": 75,
+        "pitch": 0.9
+      },
+      {
+        "name": "seeinthedark:flux_bolt_zap",
+        "attenuation_distance": 75,
+        "pitch": 1.0
+      },
+      {
+        "name": "seeinthedark:flux_bolt_zap",
+        "attenuation_distance": 75,
+        "pitch": 1.2
+      },
+      {
+        "name": "seeinthedark:flux_bolt_zap",
+        "attenuation_distance": 75,
+        "pitch": 1.4
+      },
+      {
+        "name": "seeinthedark:flux_bolt_zap2",
+        "attenuation_distance": 75,
+        "pitch": 0.9
+      },
+      {
+        "name": "seeinthedark:flux_bolt_zap2",
+        "attenuation_distance": 75,
+        "pitch": 1.0
+      },
+      {
+        "name": "seeinthedark:flux_bolt_zap2",
+        "attenuation_distance": 75,
+        "pitch": 1.2
+      },
+      {
+        "name": "seeinthedark:flux_bolt_zap2",
+        "attenuation_distance": 75,
+        "pitch": 1.4
+      }
+    ]
   }
 }
