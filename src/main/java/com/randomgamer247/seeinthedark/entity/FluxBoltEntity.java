@@ -77,7 +77,7 @@ public class FluxBoltEntity extends AbstractArrow {
                 this.getSoundSource(),
                 0.8f,
                 1.0f
-        );
+        ); // TODO: Make separate sounds for when the bolt hits the ground compared to when it hits an entity
         super.remove(reason);
     }
 
