@@ -68,6 +68,19 @@ public class FluxBoltEntity extends AbstractArrow {
                 0.0f,
                 0.0f
         );
+        this.level().playSound(
+                null,
+                this.getX(),
+                this.getY(),
+                this.getZ(),
+                SeeintheDark.FLUX_BOLT_DISSIPATE_SOUND.get(),
+                this.getSoundSource(),
+                0.8f,
+                1.0f
+        );
         super.remove(reason);
     }
+
+
+    // TODO: Maybe override readAdditionalSaveData and loadAdditionalSaveData to strip the unnecessary pickup item and in-ground stuff but idk
 }

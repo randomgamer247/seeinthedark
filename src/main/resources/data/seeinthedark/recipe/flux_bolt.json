@@ -8,12 +8,12 @@
     "B": {
       "item": "minecraft:blaze_rod"
     },
-    "C": {
-      "tag": "c:ingots/copper"
+    "Q": {
+      "item": "minecraft:quartz"
     }
   },
   "pattern": [
-    "C",
+    "Q",
     "B",
     "R"
   ],

@@ -2,7 +2,6 @@ package com.randomgamer247.seeinthedark;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.Codec;
-import com.randomgamer247.seeinthedark.client.renderer.FluxBoltRenderer;
 import com.randomgamer247.seeinthedark.compat.curios.client.CuriosRendererRegistration;
 import com.randomgamer247.seeinthedark.entity.FluxBoltEntity;
 import com.randomgamer247.seeinthedark.item.FluxBoltItem;
@@ -24,13 +23,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
@@ -148,6 +144,10 @@ public class SeeintheDark {
     public static final DeferredHolder<SoundEvent, SoundEvent> NIGHT_VISION_GOGGLES_DISABLE_SOUND = SOUND_EVENTS.register(
             "night_vision_goggles_disable",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "night_vision_goggles_disable"))
+    );
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLUX_BOLT_DISSIPATE_SOUND = SOUND_EVENTS.register(
+            "flux_bolt_zap",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MODID, "flux_bolt_zap"))
     );
 
 
